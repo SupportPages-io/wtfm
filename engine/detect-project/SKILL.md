@@ -1414,11 +1414,17 @@ git rev-parse HEAD > "$OUT/commit_sha.txt" 2>/dev/null || true
 RELATED_REPOS=$(bash ${RTFM_SKILLS_DIR:-$HOME/.rtfm-skills}/generate-illustrated-article/scripts/related_repos.sh)
 if [ -n "$RELATED_REPOS" ]; then
   echo "MULTI_REPO=yes"
-  # Which checkouts have a user-facing interface, and of which kind (deterministic).
+  # Which checkouts (and monorepo sub-apps) have a user-facing interface (deterministic).
   node ${RTFM_SKILLS_DIR:-$HOME/.rtfm-skills}/detect-project/scripts/classify_workspace.js "$RTFM_REPOS_ROOT" > "$OUT/surfaces.json"
   cat "$OUT/surfaces.json"
 else
   echo "MULTI_REPO=no"
+  # Check if this single checkout is a monorepo with user-facing sub-apps (deterministic).
+  MONO_SURFACES=$(node ${RTFM_SKILLS_DIR:-$HOME/.rtfm-skills}/detect-project/scripts/classify_monorepo.js "$(pwd)" "$(basename "$(pwd)")" 2>/dev/null || echo "[]")
+  if [ "$MONO_SURFACES" != "[]" ] && [ -n "$MONO_SURFACES" ]; then
+    printf '%s\n' "$MONO_SURFACES" > "$OUT/surfaces.json"
+    cat "$OUT/surfaces.json"
+  fi
 fi
 ```
 
